@@ -1,17 +1,13 @@
-function Header({ token, onSetToken, onSetEmail }) {
-  function handleLogoff() {
-    onSetToken("");
-    onSetEmail("");
-  }
+import { useAuth } from "../contexts/AuthContext";
+import Logoff from "./Logoff";
+
+function Header() {
+  const { isAuthenticated } = useAuth();
 
   return (
     <header>
       <h1>Todo List</h1>
-      {token && (
-        <button type="button" onClick={handleLogoff}>
-          Log Off
-        </button>
-      )}
+      {isAuthenticated && <Logoff />}
     </header>
   );
 }
