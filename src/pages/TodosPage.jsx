@@ -1,18 +1,21 @@
 import { useEffect, useReducer } from "react";
-import TodoForm from "./TodoForm";
-import TodoList from "./TodoList/TodoList";
-import SortBy from "../../shared/SortBy";
-import FilterInput from "../../shared/FilterInput";
-import useDebounce from "../../utils/useDebounce";
-import { useAuth } from "../../contexts/AuthContext";
+import { useSearchParams } from "react-router";
+import TodoForm from "../features/Todos/TodoForm";
+import TodoList from "../features/Todos/TodoList/TodoList";
+import SortBy from "../shared/SortBy";
+import FilterInput from "../shared/FilterInput";
+import StatusFilter from "../shared/StatusFilter";
+import useDebounce from "../utils/useDebounce";
+import { useAuth } from "../contexts/AuthContext";
 import {
   todoReducer,
   initialTodoState,
   TODO_ACTIONS,
-} from "../../reducers/todoReducer";
+} from "../reducers/todoReducer";
 
 function TodosPage() {
   const { token } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [state, dispatch] = useReducer(todoReducer, initialTodoState);
   const {
     todoList,
@@ -24,6 +27,12 @@ function TodosPage() {
     filterTerm,
     dataVersion,
   } = state;
+
+  const statusFilter = searchParams.get("status") || "all";
+  const pageParam = parseInt(searchParams.get("page") ?? "0", 10);
+  const limitParam = parseInt(searchParams.get("limit") ?? "99", 10);
+  const page = Number.isFinite(pageParam) && pageParam >= 0 ? pageParam : 0;
+  const limit = Number.isFinite(limitParam) && limitParam > 0 ? limitParam : 99;
 
   const debouncedFilterTerm = useDebounce(filterTerm, 300);
 
@@ -43,7 +52,8 @@ function TodosPage() {
         const paramsObject = {
           sortBy,
           sortDirection,
-          limit: 100,
+          page: String(page),
+          limit: String(limit),
         };
         if (debouncedFilterTerm) {
           paramsObject.find = debouncedFilterTerm;
@@ -82,7 +92,15 @@ function TodosPage() {
     }
 
     fetchTodos();
-  }, [token, sortBy, sortDirection, debouncedFilterTerm]);
+  }, [token, sortBy, sortDirection, debouncedFilterTerm, page, limit]);
+
+  const handlePageChange = (nextPage) => {
+    const safePage = Math.max(0, nextPage);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set("page", String(safePage));
+    nextParams.set("limit", String(limit));
+    setSearchParams(nextParams);
+  };
 
   async function addTodo(todoTitle) {
     const newTodo = { id: Date.now(), title: todoTitle, isCompleted: false };
@@ -223,6 +241,7 @@ function TodosPage() {
           })
         }
       />
+      <StatusFilter />
       <FilterInput
         filterTerm={filterTerm}
         onFilterChange={handleFilterChange}
@@ -233,7 +252,21 @@ function TodosPage() {
         onCompleteTodo={completeTodo}
         onUpdateTodo={updateTodo}
         dataVersion={dataVersion}
+        statusFilter={statusFilter}
       />
+      <div>
+        <button
+          type="button"
+          onClick={() => handlePageChange(page - 1)}
+          disabled={page === 0}
+        >
+          Previous
+        </button>
+        <span>Page {page + 1}</span>
+        <button type="button" onClick={() => handlePageChange(page + 1)}>
+          Next
+        </button>
+      </div>
     </div>
   );
 }
