@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { useAuth } from "../contexts/AuthContext";
+import messages from "../shared/messages.module.css";
 
 function HomePage() {
   const { isAuthenticated } = useAuth();
@@ -15,9 +16,9 @@ function HomePage() {
   }, [isAuthenticated, navigate]);
 
   return (
-    <div>
-      <p>Redirecting...</p>
-    </div>
+    <p role="status" className={messages.status}>
+      Redirecting...
+    </p>
   );
 }
 

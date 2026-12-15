@@ -1,5 +1,8 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext";
+import layout from "../shared/page.module.css";
+import messages from "../shared/messages.module.css";
+import styles from "./ProfilePage.module.css";
 
 function ProfilePage() {
   const { email, token } = useAuth();
@@ -25,12 +28,8 @@ function ProfilePage() {
           credentials: "include",
         });
 
-        if (response.status === 401) {
-          throw new Error("Unauthorized");
-        }
-
         if (!response.ok) {
-          throw new Error("Failed to fetch todos");
+          throw new Error("Request failed");
         }
 
         const todos = await response.json();
@@ -39,8 +38,8 @@ function ProfilePage() {
         const active = total - completed;
 
         setTodoStats({ total, completed, active });
-      } catch (err) {
-        setError(`Error loading statistics: ${err.message}`);
+      } catch {
+        setError("Could not load your statistics. Please try again later.");
       } finally {
         setLoading(false);
       }
@@ -55,26 +54,46 @@ function ProfilePage() {
       : 0;
 
   return (
-    <div>
+    <div className={layout.page}>
       <h2>Profile</h2>
-      <section>
+      <section className={layout.card}>
         <h3>Account</h3>
-        <p>Name: {email}</p>
+        <p>Email: {email}</p>
         <p>Status: Logged in</p>
       </section>
-      <section>
+      <section className={layout.card}>
         <h3>Todo Statistics</h3>
-        {loading && <p>Loading statistics...</p>}
-        {error && <p>{error}</p>}
+        {loading && (
+          <p role="status" className={messages.status}>
+            Loading statistics...
+          </p>
+        )}
+        {error && (
+          <div role="alert" className={messages.error}>
+            <p className={messages.errorText}>{error}</p>
+          </div>
+        )}
         {!loading && !error && (
-          <ul>
-            <li>Total: {todoStats.total}</li>
-            <li>Completed: {todoStats.completed}</li>
-            <li>Active: {todoStats.active}</li>
+          <dl className={styles.stats}>
+            <div className={styles.stat}>
+              <dt>Total</dt>
+              <dd>{todoStats.total}</dd>
+            </div>
+            <div className={styles.stat}>
+              <dt>Completed</dt>
+              <dd>{todoStats.completed}</dd>
+            </div>
+            <div className={styles.stat}>
+              <dt>Active</dt>
+              <dd>{todoStats.active}</dd>
+            </div>
             {todoStats.total > 0 && (
-              <li>Completion: {completionPercentage}%</li>
+              <div className={styles.stat}>
+                <dt>Completion</dt>
+                <dd>{completionPercentage}%</dd>
+              </div>
             )}
-          </ul>
+          </dl>
         )}
       </section>
     </div>

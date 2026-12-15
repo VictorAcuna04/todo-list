@@ -1,6 +1,11 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router";
 import { useAuth } from "../contexts/AuthContext";
+import buttons from "../shared/buttons.module.css";
+import forms from "../shared/forms.module.css";
+import layout from "../shared/page.module.css";
+import messages from "../shared/messages.module.css";
+import styles from "./LoginPage.module.css";
 
 function LoginPage() {
   const { login, isAuthenticated } = useAuth();
@@ -23,7 +28,7 @@ function LoginPage() {
     event.preventDefault();
     setIsLoggingOn(true);
     setAuthError("");
-    const result = await login(email, password);
+    const result = await login(email.trim(), password);
     if (!result.success) {
       setAuthError(result.error);
       setIsLoggingOn(false);
@@ -31,30 +36,53 @@ function LoginPage() {
   }
 
   return (
-    <>
-      {authError && <p>{authError}</p>}
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="email">Email</label>
-        <input
-          type="email"
-          id="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          required
-        />
-        <label htmlFor="password">Password</label>
-        <input
-          type="password"
-          id="password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          required
-        />
-        <button type="submit" disabled={isLoggingOn}>
+    <div className={layout.page}>
+      <form onSubmit={handleSubmit} className={`${layout.card} ${styles.form}`}>
+        <h2>Log in</h2>
+        {authError && (
+          <div role="alert" className={messages.error}>
+            <p className={messages.errorText}>{authError}</p>
+          </div>
+        )}
+        <div className={forms.field}>
+          <label htmlFor="email" className={forms.label}>
+            Email
+          </label>
+          <input
+            type="email"
+            id="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            autoComplete="email"
+            maxLength={254}
+            required
+            className={forms.input}
+          />
+        </div>
+        <div className={forms.field}>
+          <label htmlFor="password" className={forms.label}>
+            Password
+          </label>
+          <input
+            type="password"
+            id="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            autoComplete="current-password"
+            maxLength={128}
+            required
+            className={forms.input}
+          />
+        </div>
+        <button
+          type="submit"
+          disabled={isLoggingOn}
+          className={`${buttons.button} ${buttons.primary}`}
+        >
           {isLoggingOn ? "Logging in..." : "Log On"}
         </button>
       </form>
-    </>
+    </div>
   );
 }
 

@@ -12,6 +12,10 @@ import {
   initialTodoState,
   TODO_ACTIONS,
 } from "../reducers/todoReducer";
+import buttons from "../shared/buttons.module.css";
+import messages from "../shared/messages.module.css";
+import layout from "../shared/page.module.css";
+import styles from "./TodosPage.module.css";
 
 function TodosPage() {
   const { token } = useAuth();
@@ -75,6 +79,7 @@ function TodosPage() {
           payload: { todos: data.tasks },
         });
       } catch (error) {
+        // Errors while sorting or searching show a filter error with a reset option
         const isFilterError =
           !!debouncedFilterTerm ||
           sortBy !== "createdAt" ||
@@ -195,58 +200,75 @@ function TodosPage() {
   }
 
   return (
-    <div>
+    <div className={layout.page}>
       {error && (
-        <div>
-          <p>{error}</p>
-          <button
-            type="button"
-            onClick={() => dispatch({ type: TODO_ACTIONS.CLEAR_ERROR })}
-          >
-            Clear Error
-          </button>
+        <div role="alert" className={messages.error}>
+          <p className={messages.errorText}>{error}</p>
+          <div className={messages.actions}>
+            <button
+              type="button"
+              className={`${buttons.button} ${buttons.secondary}`}
+              onClick={() => dispatch({ type: TODO_ACTIONS.CLEAR_ERROR })}
+            >
+              Clear Error
+            </button>
+          </div>
         </div>
       )}
       {filterError && (
-        <div>
-          <p>{filterError}</p>
-          <button
-            type="button"
-            onClick={() => dispatch({ type: TODO_ACTIONS.CLEAR_FILTER_ERROR })}
-          >
-            Clear Filter Error
-          </button>
-          <button
-            type="button"
-            onClick={() => dispatch({ type: TODO_ACTIONS.RESET_FILTERS })}
-          >
-            Reset Filters
-          </button>
+        <div role="alert" className={messages.error}>
+          <p className={messages.errorText}>{filterError}</p>
+          <div className={messages.actions}>
+            <button
+              type="button"
+              className={`${buttons.button} ${buttons.secondary}`}
+              onClick={() =>
+                dispatch({ type: TODO_ACTIONS.CLEAR_FILTER_ERROR })
+              }
+            >
+              Clear Filter Error
+            </button>
+            <button
+              type="button"
+              className={`${buttons.button} ${buttons.secondary}`}
+              onClick={() => dispatch({ type: TODO_ACTIONS.RESET_FILTERS })}
+            >
+              Reset Filters
+            </button>
+          </div>
         </div>
       )}
-      {isTodoListLoading && <p>Todo list loading...</p>}
-      <SortBy
-        sortBy={sortBy}
-        sortDirection={sortDirection}
-        onSortByChange={(newSortBy) =>
-          dispatch({
-            type: TODO_ACTIONS.SET_SORT,
-            payload: { sortBy: newSortBy, sortDirection },
-          })
-        }
-        onSortDirectionChange={(newDirection) =>
-          dispatch({
-            type: TODO_ACTIONS.SET_SORT,
-            payload: { sortBy, sortDirection: newDirection },
-          })
-        }
-      />
-      <StatusFilter />
-      <FilterInput
-        filterTerm={filterTerm}
-        onFilterChange={handleFilterChange}
-      />
-      <TodoForm onAddTodo={addTodo} />
+      <section className={`${layout.card} ${styles.controls}`}>
+        <SortBy
+          sortBy={sortBy}
+          sortDirection={sortDirection}
+          onSortByChange={(newSortBy) =>
+            dispatch({
+              type: TODO_ACTIONS.SET_SORT,
+              payload: { sortBy: newSortBy, sortDirection },
+            })
+          }
+          onSortDirectionChange={(newDirection) =>
+            dispatch({
+              type: TODO_ACTIONS.SET_SORT,
+              payload: { sortBy, sortDirection: newDirection },
+            })
+          }
+        />
+        <StatusFilter />
+        <FilterInput
+          filterTerm={filterTerm}
+          onFilterChange={handleFilterChange}
+        />
+      </section>
+      <section className={layout.card}>
+        <TodoForm onAddTodo={addTodo} />
+      </section>
+      {isTodoListLoading && (
+        <p role="status" className={messages.status}>
+          Todo list loading...
+        </p>
+      )}
       <TodoList
         todoList={todoList}
         onCompleteTodo={completeTodo}
@@ -254,19 +276,24 @@ function TodosPage() {
         dataVersion={dataVersion}
         statusFilter={statusFilter}
       />
-      <div>
+      <nav className={styles.pagination} aria-label="Pagination">
         <button
           type="button"
+          className={`${buttons.button} ${buttons.secondary}`}
           onClick={() => handlePageChange(page - 1)}
           disabled={page === 0}
         >
           Previous
         </button>
         <span>Page {page + 1}</span>
-        <button type="button" onClick={() => handlePageChange(page + 1)}>
+        <button
+          type="button"
+          className={`${buttons.button} ${buttons.secondary}`}
+          onClick={() => handlePageChange(page + 1)}
+        >
           Next
         </button>
-      </div>
+      </nav>
     </div>
   );
 }

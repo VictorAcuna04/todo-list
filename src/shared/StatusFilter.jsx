@@ -1,4 +1,5 @@
 import { useSearchParams } from "react-router";
+import styles from "./forms.module.css";
 
 function StatusFilter() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -22,12 +23,15 @@ function StatusFilter() {
   };
 
   return (
-    <div>
-      <label htmlFor="statusFilter">Show:</label>
+    <div className={styles.field}>
+      <label htmlFor="statusFilter" className={styles.label}>
+        Show
+      </label>
       <select
         id="statusFilter"
         value={currentStatus}
         onChange={(event) => handleStatusChange(event.target.value)}
+        className={styles.select}
       >
         <option value="all">All Todos</option>
         <option value="active">Active Todos</option>

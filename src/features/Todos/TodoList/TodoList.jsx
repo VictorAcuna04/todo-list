@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 import TodoListItem from "./TodoListItem.jsx";
+import messages from "../../../shared/messages.module.css";
+import styles from "./TodoList.module.css";
 
 function TodoList({
   todoList,
@@ -8,6 +10,7 @@ function TodoList({
   dataVersion,
   statusFilter,
 }) {
+  // dataVersion forces the filtered list to recalculate when todo data changes
   const filteredTodoList = useMemo(() => {
     let filteredTodos;
     switch (statusFilter) {
@@ -42,9 +45,9 @@ function TodoList({
   };
 
   return filteredTodoList.todos.length === 0 ? (
-    <p>{getEmptyMessage()}</p>
+    <p className={messages.empty}>{getEmptyMessage()}</p>
   ) : (
-    <ul>
+    <ul className={styles.list}>
       {filteredTodoList.todos.map((todo) => (
         <TodoListItem
           key={todo.id}
