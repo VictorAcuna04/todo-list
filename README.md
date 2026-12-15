@@ -4,7 +4,7 @@ A React todo list app for creating, editing, completing, sorting, searching, and
 
 ## Live Demo
 
-Add your deployed link here if you deploy: `https://todo-list-psi-umber-20.vercel.app`
+[View the live app](https://todo-list-psi-umber-20.vercel.app)
 
 ## Screenshots
 
